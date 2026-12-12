@@ -65,6 +65,42 @@ await driver.wait(
 
         console.log('Test 1 Passed: Checkbox removed successfully');
     });
+    // Test 2: Enable Text Field
+it('should enable the text field successfully', async function () {
+    const inputField = await driver.findElement(By.css('#input-example input'));
+
+    // Verify input field is disabled
+    assert.strictEqual(await inputField.isEnabled(), false);
+
+    // Click Enable button
+    const enableButton = await driver.findElement(
+        By.xpath("//button[text()='Enable']")
+    );
+    await enableButton.click();
+
+    // Wait until input field is enabled
+    await driver.wait(until.elementIsEnabled(inputField), 10000);
+
+    // Enter name
+    await inputField.sendKeys('Nasrin Akter');
+
+    // Verify entered value
+    assert.strictEqual(await inputField.getAttribute('value'), 'Nasrin Akter');
+
+    // Verify success message
+    await driver.wait(
+        async function () {
+            const messages = await driver.findElements(By.id('message'));
+            if (messages.length === 0) {
+                return false;
+            }
+            return await messages[0].getText() === "It's enabled!";
+        },
+        10000
+    );
+
+    console.log('Test 2 Passed: Text field enabled successfully');
+});
 
     after(async function () {
         if (driver) {
